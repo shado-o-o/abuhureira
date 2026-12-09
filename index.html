@@ -34,7 +34,7 @@ h1{font-size:20px;margin:14px 0 6px;line-height:1.5}
     <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-4 3 8 2.5-5 1.5 3h6"/></svg></div>
     <h1>تطبيق وحدة طب أسرة أبو هريرة</h1>
     <p class="sub">الدليل المرجعي للسياسات والسجلات والنماذج<br>الإدارة الصحية بالفرافرة</p>
-    <div class="ver">الإصدار <b>2.0.6</b> &middot; 21.8 ميجا</div>
+    <div class="ver" id="ver">أحدث نسخة من التطبيق</div>
     <a class="btn" href="https://github.com/shado-o-o/abuhureira/releases/latest/download/AbuHureira.apk">نزّل التطبيق</a>
     <div class="steps">
       <h2>خطوات التثبيت</h2>
@@ -51,5 +51,18 @@ h1{font-size:20px;margin:14px 0 6px;line-height:1.5}
   </div>
   <div class="foot">وحدة طب أسرة أبو هريرة — الإدارة الصحية بالفرافرة</div>
 </div>
+<script>
+(function(){
+  var el=document.getElementById('ver'); if(!el) return;
+  fetch('https://api.github.com/repos/shado-o-o/abuhureira/releases/latest',{cache:'no-store'})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      var v=String(d.tag_name||'').replace(/^v/,'');
+      var a=(d.assets||[]).filter(function(x){return x.name==='AbuHureira.apk'})[0];
+      if(!v) return;
+      el.innerHTML='الإصدار <b>'+v+'</b>'+(a&&a.size?' &middot; '+(a.size/1048576).toFixed(1)+' ميجا':'');
+    }).catch(function(){});
+})();
+</script>
 </body>
 </html>
