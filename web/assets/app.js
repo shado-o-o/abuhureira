@@ -7,7 +7,7 @@
 
   D.sections.forEach(function (s) {
     s.topics.forEach(function (t) {
-      TOPICS.push({ id: t.id, code: t.code || '', title: t.title, desc: t.desc || '', body: t.body || '', guide: !!t.guide, policyPdf: t.policyPdf, policyLocal: !!t.policyLocal, policyPages: t.policyPages, policyDrive: t.policyDrive, policyWord: t.policyWord, docs: t.docs, section: s });
+      TOPICS.push({ id: t.id, code: t.code || '', title: t.title, sub: t.sub || '', desc: t.desc || '', body: t.body || '', guide: !!t.guide, policyPdf: t.policyPdf, policyLocal: !!t.policyLocal, policyPages: t.policyPages, policyDrive: t.policyDrive, policyWord: t.policyWord, ini: t.ini || null, docs: t.docs, section: s });
       t.docs.forEach(function (d) {
         DOCS.push({ id: d.id, file: d.file, drive: d.drive, word: d.word || '', size: d.size, ext: d.ext, title: d.title, type: d.type, pages: d.pages, kind: d.kind, keywords: d.keywords || '', source: d.source, topic: t, section: s });
       });
@@ -240,10 +240,94 @@
   /* ---------------- topic ---------------- */
   var currentTab = 'policy';
 
+  /* ---------------- المبادرات ---------------- */
+  function iniRow(label, val) {
+    if (!val) return '';
+    return '<div class="inirow"><span>' + esc(label) + '</span><strong>' + esc(val) + '</strong></div>';
+  }
+  function iniList(title, items, cls) {
+    if (!items || !items.length) return '';
+    var h = '<h2 class="sec-title">' + esc(title) + '</h2>';
+    h += '<ul class="inilist' + (cls ? ' ' + cls : '') + '">';
+    items.forEach(function (x) { h += '<li>' + esc(x) + '</li>'; });
+    return h + '</ul>';
+  }
+  function renderInitiative(t) {
+    var I = t.ini || {};
+    var html = crumbs([['الرئيسية', '#/'], ['المبادرات', '#/s/initiatives'], [t.title, null]]);
+    if (t.code) html += '<span class="code">' + esc(t.code) + '</span>';
+    html += '<h1 class="page-title">' + esc(t.title) + '</h1>';
+    if (t.sub) html += '<p class="page-sub">' + esc(t.sub) + '</p>';
+
+    html += '<div class="inicard">' +
+      iniRow('الفئة المستهدفة', I.target) + iniRow('التكلفة', I.cost) +
+      iniRow('مكان التقديم', I.place) + iniRow('بداية المبادرة', I.start) +
+      iniRow('الخط الساخن', I.hotline) + iniRow('التصنيف', I.tag) + '</div>';
+
+    if (I.about && I.about.length) {
+      html += '<h2 class="sec-title">عن المبادرة</h2>';
+      I.about.forEach(function (p) {
+        html += '<div class="inibox">' + esc(p) + '</div>';
+      });
+    }
+    if (I.services && I.services.length) {
+      html += '<h2 class="sec-title">الخدمات</h2>';
+      I.services.forEach(function (s) {
+        html += '<div class="inibox"><strong style="display:block;margin-bottom:6px;color:#12233a">' + esc(s.title || '') + '</strong>';
+        if (s.items && s.items.length) {
+          html += '<ul class="inilist">';
+          s.items.forEach(function (x) { html += '<li>' + esc(x) + '</li>'; });
+          html += '</ul>';
+        }
+        html += '</div>';
+      });
+    }
+    if (I.steps && I.steps.length) {
+      html += '<h2 class="sec-title">طريقة التشغيل</h2><ol class="inilist iniol">';
+      I.steps.forEach(function (x) { html += '<li>' + esc(x) + '</li>'; });
+      html += '</ol>';
+    }
+    html += iniList('دور الوحدة', I.role);
+    html += iniList('مستندات المنتفع', I.citizen_docs);
+    html += iniList('السجلات المطلوبة في الوحدة', I.unit_docs);
+    html += iniList('مؤشرات المتابعة', I.kpis);
+    if (I.gahar && I.gahar.length) {
+      html += '<h2 class="sec-title">متطلبات GAHAR المرتبطة</h2><div class="dlist">';
+      I.gahar.forEach(function (g) {
+        html += '<div class="doc" style="cursor:default"><span class="dicon">' + icon('shield') + '</span>' +
+          '<span class="dmain"><strong>' + esc(g.title || '') + '</strong><small>' + esc(g.code || '') + '</small></span></div>';
+      });
+      html += '</div>';
+    }
+    html += iniList('ملاحظات', I.notes);
+
+    if (t.policyDrive || t.policyPdf) {
+      html += '<div class="policy" style="margin-top:18px">' +
+        '<span class="picon">' + icon('doc') + '</span>' +
+        '<div><h3>صفحة المبادرة كاملة</h3><p>' + (t.policyPages ? t.policyPages + ' صفحة' : 'PDF') + '</p></div>' +
+        '<button class="open" type="button" id="iniPdf">اقرأ</button></div>';
+    }
+    if (I.src) {
+      html += '<p style="margin:14px 0 0;font-size:12px;color:#7b8798">المصدر الرسمي: ' +
+        '<a href="' + esc(I.src) + '" target="_blank" rel="noopener" style="color:#0a63d6">بوابة ١٠٠ مليون صحة</a></p>';
+    }
+    view.innerHTML = html;
+    var b = document.getElementById('iniPdf');
+    if (b) b.addEventListener('click', function () { openInitiativePdf(t); });
+    return;
+  }
+
+  function openInitiativePdf(t) {
+    if (t.policyPdf) { showViewer({ file: t.policyPdf, title: t.title, word: '' }); return; }
+    if (t.policyDrive) { openExternal('https://drive.google.com/file/d/' + encodeURIComponent(t.policyDrive) + '/view'); return; }
+    toast('لا يوجد ملف للمبادرة دي');
+  }
+
   function renderTopic(id) {
     currentTab = 'policy';
     var t = topicById(id);
     if (!t) return renderHome();
+    if (t.ini) return renderInitiative(t);
     var pols = t.docs.filter(function (d) { return d.kind === 'policy'; });
     var recs = t.docs.filter(function (d) { return d.kind === 'record'; });
 
