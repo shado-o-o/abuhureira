@@ -80,7 +80,7 @@
   var ACCENT = {
     'patient-safety': '#d6456f', 'diagnostics': '#7b61ff', 'procedures': '#0a9fb5',
     'medication': '#0a63d6', 'environment': '#e2620c', 'infection': '#12a35a',
-    'it': '#5b6b82', 'reception': '#0f766e', 'initiatives': '#7c3aed'
+    'it': '#5b6b82', 'emergency': '#0f766e', 'initiatives': '#7c3aed'
   };
 
   var ICONS = {
@@ -263,7 +263,7 @@
     }
 
     if (!t.policyPdf) {
-      html += '<p class="page-sub">بروتوكول معتمد · ' + t.docs.length + ' مستند</p>';
+      html += '<p class="page-sub">' + (t.guide ? 'دليل' : 'بروتوكول معتمد') + ' · ' + t.docs.length + ' مستند</p>';
       if (t.desc) html += '<div class="empty" style="text-align:right;border-style:solid;background:#fff;color:#3d5069">' + esc(t.desc) + '</div>';
       html += '<div class="dlist" style="margin-top:12px">';
       t.docs.forEach(function (d) { html += docRow(d); });
@@ -273,7 +273,7 @@
       return;
     }
 
-    html += '<p class="page-sub">' + t.policyPages + ' صفحة سياسة · ' + t.docs.length + ' مستند مساند</p>';
+    html += '<p class="page-sub">' + t.policyPages + ' صفحة سياسة · ' + pols.length + ' مستند مساند · ' + recs.length + ' سجل ونموذج</p>';
 
     html += '<div class="tabs" role="tablist">' +
       '<button role="tab" data-tab="policy" aria-selected="' + (currentTab === 'policy') + '">السياسة/الإجراء</button>' +
@@ -308,6 +308,8 @@
         html += '<h2 class="sec-title">مستندات مساندة</h2><div class="dlist">';
         pols.forEach(function (d) { html += docRow(d); });
         html += '</div>';
+      } else if (t.docs.length) {
+        html += '<div class="empty" style="text-align:right;border-style:solid;background:#fff"><strong>السجلات والنماذج في التبويب التاني</strong>السياسة دي ملهاش مستندات مساندة، لكن ليها ' + recs.length + ' سجل ونموذج — افتح تبويب «السجلات والنماذج».</div>';
       }
       if (!t.docs.length) {
         html += '<div class="empty"><strong>مفيش سجلات مرفقة بالسياسة دي</strong>السياسة نفسها كاملة في الملف فوق.</div>';
@@ -677,6 +679,7 @@
     var L = window.LOCAL_PDFS || {};
     return !!(file && L[file]);
   }
+  /* على الويب: أي مستند موجود على درايف بس ومش محمّل محليًا يفتح معاينة درايف (fetch بيتلغى بـ CORS) */
   function webDriveFallback(item) {
     if (IS_NATIVE || !item || !item.drive) return false;
     if (localPdf(item.file)) return false;
@@ -711,7 +714,7 @@
     canvas.style.display = 'none';
     if (V.doc && V.doc.destroy) { try { V.doc.destroy(); } catch (e) { } }
     V.doc = null;
-    if (item.img && !item.file) {
+    if (item.img) {
       var im = new Image();
       im.onload = function () {
         V.imgMode = true; V.imgEl = im; V.total = 1; V.page = 1;
@@ -1144,6 +1147,8 @@
         route();
         return;
       }
+      /* البوسترات: تفتح في العارض الداخلي حتى لو ليها ملف PDF */
+      if (item && item.img) { showViewer(item); return; }
       if (item && isHeavy(item)) {
         openExternal(docUrl(item));
         var backTo = lastRoute || '#/';

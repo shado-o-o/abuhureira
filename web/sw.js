@@ -1,5 +1,5 @@
 /* service worker — ملفات التطبيق الثابتة بس (مش ملفات درايف) */
-var CACHE = 'abuhureira-web-v1';
+var CACHE = 'abuhureira-web-v2';
 var PRECACHE = [
   './', 'index.html', 'data.js', 'manifest.webmanifest',
   'assets/version.js', 'assets/config.js', 'assets/admin.js', 'assets/app.js',

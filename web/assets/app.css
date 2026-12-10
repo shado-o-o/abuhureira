@@ -269,3 +269,10 @@ main{max-width:960px;margin:0 auto;padding:14px 14px 28px}
 .pname{font-size:12.5px;line-height:1.35;color:var(--text);font-weight:600;min-height:34px;display:flex;align-items:center;justify-content:center}
 .pbadge{position:absolute;top:14px;inset-inline-start:14px;background:#b45309;color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:7px}
 @media(min-width:640px){.pgrid{grid-template-columns:repeat(3,1fr)}}
+
+/* شاشات ضيقة (أقل من 380px): اسم الوحدة على سطرين بدل ما يتقص */
+@media(max-width:379px){
+  .brand img{width:36px;height:36px}
+  .brand-txt strong{font-size:13px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .brand-txt small{font-size:10px}
+}
