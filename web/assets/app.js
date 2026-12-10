@@ -228,7 +228,7 @@
       html += '<a class="tcard" href="' + href + '"><div class="tmain">' +
         '<span class="code">' + esc(t.code || '') + '</span>' +
         '<h3>' + esc(t.title) + '</h3>' +
-        '<div class="meta">' + (t.guide ? ('<i>دليل PDF</i>' + ((t.docs.length && t.docs[0].pages) ? '<i>' + t.docs[0].pages + ' صفحة</i>' : '')) : (t.policyPdf ? '<i>سياسة ' + t.policyPages + ' صفحة</i>' : '<i>' + (s.id === 'gsr' ? 'متطلب سلامة' : 'بروتوكول معتمد') + '</i>')) +
+        '<div class="meta">' + (t.guide ? ('<i>دليل PDF</i>' + ((t.docs.length && t.docs[0].pages) ? '<i>' + t.docs[0].pages + ' صفحة</i>' : '')) : (t.ini ? '<i>' + pagesAr(t.policyPages) + '</i>' : (t.policyPdf ? '<i>سياسة ' + t.policyPages + ' صفحة</i>' : '<i>' + (s.id === 'gsr' ? 'متطلب سلامة' : 'بروتوكول معتمد') + '</i>'))) +
         ((t.guide || t.direct) ? '' : (pols ? '<i>' + pols + ' مستند مساند</i>' : '')) +
         (recs ? '<i>' + recs + (t.policyPdf ? ' سجل ونموذج' : ' مستند') + '</i>' : '') +
         '</div></div><span class="chev">' + icon('chev') + '</span></a>';
@@ -241,6 +241,13 @@
   var currentTab = 'policy';
 
   /* ---------------- المبادرات ---------------- */
+  function pagesAr(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'صفحة واحدة';
+    if (n === 2) return 'صفحتان';
+    if (n >= 3 && n <= 10) return n + ' صفحات';
+    return n + ' صفحة';
+  }
   function iniRow(label, val) {
     if (!val) return '';
     return '<div class="inirow"><span>' + esc(label) + '</span><strong>' + esc(val) + '</strong></div>';
@@ -304,7 +311,7 @@
     if (t.policyDrive || t.policyPdf) {
       html += '<div class="policy" style="margin-top:18px">' +
         '<span class="picon">' + icon('doc') + '</span>' +
-        '<div><h3>صفحة المبادرة كاملة</h3><p>' + (t.policyPages ? t.policyPages + ' صفحة' : 'PDF') + '</p></div>' +
+        '<div><h3>صفحة المبادرة كاملة</h3><p>' + (t.policyPages ? pagesAr(t.policyPages) : 'PDF') + '</p></div>' +
         '<button class="open" type="button" id="iniPdf">اقرأ</button></div>';
     }
     if (I.src) {
