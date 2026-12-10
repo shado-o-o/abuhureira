@@ -115,7 +115,18 @@
 <script src="assets/web-reload.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      reg.update().catch(function () { });
+    }).catch(function () { });
+    /* لما نسخة جديدة تاخد السيطرة: إعادة تحميل مرة واحدة عشان الصفحة تشتغل على الملفات الجديدة */
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+  });
 }
 </script>
 </body>
