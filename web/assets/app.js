@@ -156,7 +156,7 @@
       '<input id="homeSearch" type="search" inputmode="search" placeholder="ابحث في السياسات والسجلات والنماذج…" autocomplete="off"></div>';
     html += '<div id="homeResults" hidden></div>';
 
-    html += '<h2 class="sec-title">الأقسام <small>' + D.sections.length + ' أقسام</small></h2><div class="grid">';
+    html += '<h2 class="sec-title">الأقسام <small>' + (D.sections.length + 2) + ' أقسام</small></h2><div class="grid">';
     D.sections.forEach(function (s) {
       var c = sectionCounts(s);
       html += '<a class="scard" href="#/s/' + s.id + '" style="--accent:' + (ACCENT[s.id] || '#0a63d6') + '">' +
@@ -228,7 +228,7 @@
       html += '<a class="tcard" href="' + href + '"><div class="tmain">' +
         '<span class="code">' + esc(t.code || '') + '</span>' +
         '<h3>' + esc(t.title) + '</h3>' +
-        '<div class="meta">' + (t.guide ? ('<i>دليل PDF</i>' + ((t.docs.length && t.docs[0].pages) ? '<i>' + t.docs[0].pages + ' صفحة</i>' : '')) : (t.ini ? '<i>' + pagesAr(t.policyPages) + '</i>' : (t.policyPdf ? '<i>سياسة ' + t.policyPages + ' صفحة</i>' : '<i>' + (s.id === 'gsr' ? 'متطلب سلامة' : 'بروتوكول معتمد') + '</i>'))) +
+        '<div class="meta">' + (t.guide ? ('<i>دليل PDF</i>' + ((t.docs.length && t.docs[0].pages) ? '<i>' + t.docs[0].pages + ' صفحة</i>' : '')) : (t.ini ? '<i>' + pagesAr(t.policyPages) + '</i>' : (t.policyPdf ? '<i>' + (s.id === 'msds' ? 'صحيفة بيانات سلامة · ' + t.policyPages + ' صفحة' : 'سياسة ' + t.policyPages + ' صفحة') + '</i>' : '<i>' + (s.id === 'gsr' ? 'متطلب سلامة' : 'بروتوكول معتمد') + '</i>'))) +
         ((t.guide || t.direct) ? '' : (pols ? '<i>' + pols + ' مستند مساند</i>' : '')) +
         (recs ? '<i>' + recs + (t.policyPdf ? ' سجل ونموذج' : ' مستند') + '</i>' : '') +
         '</div></div><span class="chev">' + icon('chev') + '</span></a>';
@@ -238,6 +238,7 @@
   }
 
   /* ---------------- topic ---------------- */
+  function isMsds(t) { return !!(t && t.section && t.section.id === 'msds'); }
   var currentTab = 'policy';
 
   /* ---------------- المبادرات ---------------- */
@@ -342,6 +343,10 @@
     if (t.code) html += '<span class="code">' + esc(t.code) + '</span>';
     html += '<h1 class="page-title">' + esc(t.title) + '</h1>';
     if (t.body) {
+      var _bp = [];
+      if (t.section && t.section.id === 'gsr') _bp.push('متطلب سلامة');
+      if (t.docs.length) _bp.push(t.docs.length + ' مستند');
+      if (_bp.length) html += '<p class="page-sub">' + _bp.join(' · ') + '</p>';
       html += '<div class="empty" style="text-align:right;border-style:solid;background:#fff;color:#2b3a4d;font-size:16px;line-height:2;padding:16px">' + esc(t.body) + '</div>';
       if (t.docs.length) {
         html += '<h2 class="sec-title">ملف المتطلب <small>' + t.docs.length + '</small></h2><div class="dlist">';
@@ -364,10 +369,14 @@
       return;
     }
 
-    html += '<p class="page-sub">' + t.policyPages + ' صفحة سياسة · ' + pols.length + ' مستند مساند · ' + recs.length + ' سجل ونموذج</p>';
+    var _sub = [];
+    if (t.policyPages) _sub.push(isMsds(t) ? ('صحيفة بيانات سلامة كيميائية · ' + t.policyPages + ' صفحة') : (t.policyPages + ' صفحة سياسة'));
+    if (pols.length) _sub.push(pols.length + ' مستند مساند');
+    if (recs.length) _sub.push(recs.length + ' سجل ونموذج');
+    html += '<p class="page-sub">' + _sub.join(' · ') + '</p>';
 
     html += '<div class="tabs" role="tablist">' +
-      '<button role="tab" data-tab="policy" aria-selected="' + (currentTab === 'policy') + '">السياسة/الإجراء</button>' +
+      '<button role="tab" data-tab="policy" aria-selected="' + (currentTab === 'policy') + '">' + (isMsds(t) ? 'الصحيفة' : 'السياسة/الإجراء') + '</button>' +
       '<button role="tab" data-tab="records" aria-selected="' + (currentTab === 'records') + '">السجلات والنماذج<b>' + recs.length + '</b></button>' +
       '</div>';
 
@@ -391,7 +400,7 @@
     if (currentTab === 'policy') {
       html += '<div class="policy">' +
         '<span class="picon">' + icon('policy') + '</span>' +
-        '<div><h3>نص السياسة كامل</h3><p>' + esc(t.code) + ' · ' + t.policyPages + ' صفحة</p></div>' +
+        '<div><h3>' + (isMsds(t) ? 'نص الصحيفة كامل' : 'نص السياسة كامل') + '</h3><p>' + esc(t.code) + ' · ' + t.policyPages + ' صفحة</p></div>' +
         '<button class="open" data-open="' + esc(t.policyPdf.replace('.pdf', '')) + '">اقرأ</button>' +
         (t.policyWord ? '<a class="open" style="margin-inline-start:8px" target="_blank" rel="noopener" href="' + esc(wordUrl(t.policyWord)) + '">فتح Word</a>' : '') +
         '</div>';
@@ -400,10 +409,10 @@
         pols.forEach(function (d) { html += docRow(d); });
         html += '</div>';
       } else if (t.docs.length) {
-        html += '<div class="empty" style="text-align:right;border-style:solid;background:#fff"><strong>السجلات والنماذج في التبويب التاني</strong>السياسة دي ملهاش مستندات مساندة، لكن ليها ' + recs.length + ' سجل ونموذج — افتح تبويب «السجلات والنماذج».</div>';
+        html += '<div class="empty" style="text-align:right;border-style:solid;background:#fff"><strong>السجلات والنماذج في التبويب التاني</strong>' + (isMsds(t) ? 'الصحيفة' : 'السياسة') + ' دي ملهاش مستندات مساندة، لكن ليها ' + recs.length + ' سجل ونموذج — افتح تبويب «السجلات والنماذج».</div>';
       }
       if (!t.docs.length) {
-        html += '<div class="empty"><strong>مفيش سجلات مرفقة بالسياسة دي</strong>السياسة نفسها كاملة في الملف فوق.</div>';
+        html += '<div class="empty"><strong>مفيش سجلات مرفقة بالسياسة دي</strong>' + (isMsds(t) ? 'الصحيفة' : 'السياسة') + ' نفسها كاملة في الملف فوق.</div>';
       }
     } else {
       if (recs.length) {
